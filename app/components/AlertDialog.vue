@@ -55,25 +55,25 @@ const action = () => {
           >
             <UIcon
               v-if="type === 'warning'"
-              name="fluent-color:warning-48"
+              name="icons:warning-color"
               class="h-full w-full"
             />
             <UIcon
               v-else-if="type === 'info'"
-              name="flat-color-icons:info"
+              name="icons:info-color"
               class="h-full w-full"
             />
             <UIcon
               v-else-if="type === 'error'"
-              name="fluent-color:dismiss-circle-48"
+              name="icons:error-color"
               class="h-full w-full"
             />
             <UIcon
               v-else-if="type === 'success'"
-              name="fluent-color:checkmark-circle-48"
+              name="icons:success-color"
               class="h-full w-full"
             />
-            <UIcon v-else name="flat-color-icons:info" class="h-full w-full" />
+            <UIcon v-else name="icons:info-color" class="h-full w-full" />
           </div>
           <div
             :class="

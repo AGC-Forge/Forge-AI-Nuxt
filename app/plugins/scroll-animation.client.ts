@@ -1,4 +1,6 @@
 export default defineNuxtPlugin((nuxtApp) => {
+  if (typeof IntersectionObserver === "undefined") return;
+
   let observer: IntersectionObserver | null = null;
 
   const initScrollAnimation = () => {

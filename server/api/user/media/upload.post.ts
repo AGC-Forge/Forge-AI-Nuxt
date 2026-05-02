@@ -1,11 +1,4 @@
 import { readMultipartFormData } from "h3";
-import {
-  buildMaxFileSizeFromSettings,
-  validateFile,
-  uploadToMinio,
-} from "../../../../shared/utils/minio";
-import { getSetupConfig } from "../../../utils/setting";
-import { prisma } from "../../../utils/db";
 
 export default defineEventHandler(async (event) => {
   const session = await requireUserSession(event);

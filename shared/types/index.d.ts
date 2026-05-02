@@ -1,3 +1,5 @@
+/// <reference types="node" />
+
 declare global {
   interface Window {
     dataLayer: any[];
@@ -68,8 +70,15 @@ declare global {
     | "bytedance"
     | "kling"
     | "qwen"
-    | "wanai"
-    | "pixverse";
+    | "alibaba"
+    | "minimax"
+    | "openrouter"
+    | "sourceful"
+    | "black-forest-labs"
+    | "google-custom"
+    | "grok-custom"
+
+
 
   type AISkill = "text" | "image" | "video" | "audio" | "mutimodal";
 
@@ -326,6 +335,14 @@ declare global {
     | "application/yaml"
     | "text/x-python"
     | "text/x-typescript";
+
+  interface ChatState {
+    isStreaming: boolean;
+    streamingContent: string;
+    streamingConversationId: string | null;
+    isGenerating: boolean;
+    generatingJobId: string | null;
+  }
 }
 
 export { }

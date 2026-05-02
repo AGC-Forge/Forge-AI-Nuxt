@@ -5,5 +5,8 @@ ignoredBuiltDependencies:
   - unrs-resolver
   - vue-demi
 onlyBuiltDependencies:
+  - '@morev/vue-transitions'
+  - '@openrouter/sdk'
   - '@prisma/engines'
   - prisma
+  - sharp

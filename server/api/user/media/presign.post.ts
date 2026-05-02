@@ -1,14 +1,6 @@
 import { randomUUID } from "node:crypto";
 import path from "node:path";
 import { z } from "zod";
-import {
-  buildMaxFileSizeFromSettings,
-  buildPublicUrl,
-  getPresignedUploadUrl,
-  MINIO_BUCKET,
-  validateFile,
-} from "../../../../shared/utils/minio";
-import { getSetupConfig } from "../../../utils/setting";
 
 const schema = z.object({
   originalFilename: z.string().min(1),

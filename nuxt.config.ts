@@ -1,8 +1,12 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
+import { createRequire } from "node:module";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const isDev = process.env.NODE_ENV === "development";
+const require = createRequire(import.meta.url);
+const dayjsEsmDir = join(dirname(require.resolve("dayjs")), "esm");
 const isProd = process.env.NODE_ENV === "production";
+const isDev = !isProd;
 
 export default defineNuxtConfig({
   modules: [
@@ -10,18 +14,16 @@ export default defineNuxtConfig({
     '@nuxt/ui',
     '@nuxt/image',
     '@nuxt/scripts',
-    '@nuxt/test-utils',
+    // @nuxt/test-utils jangan di sini — pakai di vitest.config.ts saja
     "@vueuse/nuxt",
-    '@morev/vue-transitions',
     '@nuxtjs/i18n',
-    '@nuxtjs/robots',
+    ...(isProd ? ['@nuxtjs/robots'] as const : []),
     '@nuxtjs/sanity',
-    '@nuxtjs/sitemap',
+    ...(isProd ? ['@nuxtjs/sitemap'] as const : []),
     '@pinia/nuxt',
     '@vee-validate/nuxt',
     'dayjs-nuxt',
     'nuxt-headlessui',
-    'nuxt-og-image',
     'nuxt-auth-utils',
   ],
   devtools: {
@@ -31,7 +33,7 @@ export default defineNuxtConfig({
   compatibilityDate: '2025-01-15',
   vite: {
     build: {
-      sourcemap: true,
+      sourcemap: isProd,
       cssCodeSplit: true,
       rollupOptions: {
         output: {
@@ -53,7 +55,7 @@ export default defineNuxtConfig({
     },
     css: {
       preprocessorMaxWorkers: true,
-      devSourcemap: true,
+      devSourcemap: false,
     },
     plugins: [
       {
@@ -79,12 +81,15 @@ export default defineNuxtConfig({
       },
     ],
     server: {
-      // hmr: {
-      // 	protocol: "wss",
-      // 	port: isDev ? 3002 : undefined,
-      // 	host: isDev ? process.env.PUBLIC_SITE_URL : undefined,
-      // },
+      ...(isDev ? { hmr: { port: 24679 } } : {}),
       allowedHosts: true,
+      // Jangan pre-transform semua dep saat startup — hemat memory dev
+      preTransformRequests: false,
+    },
+    resolve: {
+      alias: [
+        { find: /^dayjs$/, replacement: dayjsEsmDir },
+      ],
     },
     define: {
       global: "globalThis",
@@ -97,7 +102,21 @@ export default defineNuxtConfig({
       },
     },
     optimizeDeps: {
-      include: ["date-fns", "clsx", "vee-validate", "@vee-validate/zod", "zod"],
+      include: [
+        "date-fns",
+        "clsx",
+        "vee-validate",
+        "@vee-validate/zod",
+        "zod",
+        "dayjs",
+        "mitt",
+        "pinia",
+        "vue",
+        "@vueuse/core",
+        "vue3-toastify",
+        "@morev/vue-transitions",
+      ],
+      holdUntilCrawlEnd: false,
     },
   },
   nitro: {
@@ -118,9 +137,6 @@ export default defineNuxtConfig({
       routes: ["/robots.txt"],
     },
     minify: isProd,
-    // rollupConfig: {
-    //   plugins: [], <- JANGAN pakai array kosong
-    // },
     ...(isDev && {
       devHandlers: [],
       devProxy: {
@@ -156,11 +172,17 @@ export default defineNuxtConfig({
         "Cache-Control": "public, max-age=604800",
       },
     },
-    "/_nuxt/**": {
-      headers: {
-        "Cache-Control": "public, max-age=31536000, immutable",
+    "/_nuxt/**": isProd
+      ? {
+        headers: {
+          "Cache-Control": "public, max-age=31536000, immutable",
+        },
+      }
+      : {
+        headers: {
+          "Cache-Control": "no-store",
+        },
       },
-    },
     "/api/**": {
       cors: true,
       cache: false,
@@ -246,14 +268,17 @@ export default defineNuxtConfig({
   },
   typescript: {
     shim: false,
+    typeCheck: false, // Matikan type check saat dev — jalankan manual via `pnpm typecheck`
   },
   icon: {
-    clientBundle: {
-      scan: true,
-      sizeLimitKb: 256,
-    },
-    fetchTimeout: 2000,
-    serverBundle: "local",
+    customCollections: [
+      {
+        prefix: 'icons',
+        dir: './app/assets/icons',
+        // if you want to include all the icons in nested directories:
+        // recursive: true,
+      },
+    ],
   },
   image: {
     quality: 80,
@@ -316,6 +341,10 @@ export default defineNuxtConfig({
     MINIO_PUBLIC_URL: process.env.MINIO_PUBLIC_URL,
     MINIO_REGION: process.env.MINIO_REGION,
     REDIS_URL: process.env.REDIS_URL,
+    REDIS_HOST: process.env.REDIS_HOST,
+    REDIS_PORT: process.env.REDIS_PORT,
+    REDIS_PASSWORD: process.env.REDIS_PASSWORD,
+    REDIS_DB: process.env.REDIS_DB,
     RESEND_API_KEY: process.env.RESEND_API_KEY,
     SMTP_HOST: process.env.SMTP_HOST,
     SMTP_PORT: process.env.SMTP_PORT,
@@ -327,6 +356,7 @@ export default defineNuxtConfig({
     ADMIN_PASSWORD: process.env.ADMIN_PASSWORD,
     ADMIN_NAME: process.env.ADMIN_NAME,
     NUXT_SANITY_TOKEN: process.env.NUXT_SANITY_TOKEN,
+    APP_CLIENT_SECRET: process.env.APP_CLIENT_SECRET,
     public: {
       APP_NAME: process.env.APP_NAME,
       NODE_ENV: process.env.NODE_ENV,
@@ -345,6 +375,11 @@ export default defineNuxtConfig({
             process.env.GOOGLE_CLIENT_ID,
         },
       },
+      APP_CLIENT_SECRET: process.env.APP_CLIENT_SECRET,
     },
+  },
+  build: {
+    transpile:
+      isProd ? ["dayjs"] : [],
   },
 })
